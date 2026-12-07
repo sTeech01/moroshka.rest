@@ -3,6 +3,7 @@ import * as migration_20261019_115704_business_lunch from './20261019_115704_bus
 import * as migration_20261019_120637_page_sections from './20261019_120637_page_sections';
 import * as migration_20261019_131244_banquets_hero_image from './20261019_131244_banquets_hero_image';
 import * as migration_20261025_194311_business_lunch_days from './20261025_194311_business_lunch_days';
+import * as migration_20261204_120000_manager_phone from './20261204_120000_manager_phone';
 
 export const migrations = [
   {
@@ -28,6 +29,11 @@ export const migrations = [
   {
     up: migration_20261025_194311_business_lunch_days.up,
     down: migration_20261025_194311_business_lunch_days.down,
-    name: '20261025_194311_business_lunch_days'
+    name: '20261025_194311_business_lunch_days',
+  },
+  {
+    up: migration_20261204_120000_manager_phone.up,
+    down: migration_20261204_120000_manager_phone.down,
+    name: '20261204_120000_manager_phone',
   },
 ];

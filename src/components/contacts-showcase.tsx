@@ -25,6 +25,14 @@ export function ContactsShowcase({ settings, heading: Heading = "h2" }: { settin
               {settings.phone}
             </a>
           </p>
+          {settings.managerPhone && (
+            <p>
+              <span className="text-lichen">Управляющий: </span>
+              <a href={`tel:${settings.managerPhone.replace(/[^\d+]/g, "")}`} className="whitespace-nowrap transition-colors hover:text-berry">
+                {settings.managerPhone}
+              </a>
+            </p>
+          )}
           {settings.email && (
             <p>
               <a href={`mailto:${settings.email}`} className="transition-colors hover:text-berry">

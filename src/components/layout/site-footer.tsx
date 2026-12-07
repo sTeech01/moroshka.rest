@@ -1,7 +1,7 @@
 import { cacheLife } from "next/cache";
 import Link from "next/link";
 import { Logo } from "@/components/logo";
-import { features, getNavigation } from "@/config/site";
+import { features, getNavigation, ratingWidgets } from "@/config/site";
 import { getDelivery, getSettings } from "@/lib/content";
 
 export async function SiteFooter() {
@@ -18,6 +18,25 @@ export async function SiteFooter() {
       <div className="container-site grid grid-cols-2 gap-x-6 gap-y-8 pt-10 pb-8 lg:grid-cols-[minmax(0,1.1fr)_repeat(3,minmax(0,1fr))] lg:gap-x-10 lg:pt-12 lg:pb-10">
         <div className="col-span-2 lg:col-span-1">
           <Logo width={160} />
+          {/* Плашки с рейтингом ресторана — официальные виджеты Яндекс Карт и 2GIS (как на старом сайте) */}
+          <div className="mt-6 flex flex-wrap gap-3">
+            <iframe
+              src={`https://yandex.ru/sprav/widget/rating-badge/${ratingWidgets.yandexOrgId}?type=rating&theme=dark`}
+              width={150}
+              height={50}
+              loading="lazy"
+              title="Рейтинг ресторана на Яндекс Картах"
+              className="border-0"
+            />
+            <iframe
+              src={`https://widget.2gis.ru/api/widget?org_id=${ratingWidgets.dgisOrgId}&branch_id=${ratingWidgets.dgisBranchId}&size=medium&theme=dark`}
+              width={150}
+              height={50}
+              loading="lazy"
+              title="Рейтинг ресторана в 2GIS"
+              className="border-0"
+            />
+          </div>
         </div>
 
         <div className="space-y-1.5 text-[15px]">
@@ -26,6 +45,14 @@ export async function SiteFooter() {
           <a href={`tel:${settings.phone.replace(/[^\d+]/g, "")}`} className="block hover:text-berry">
             {settings.phone}
           </a>
+          {settings.managerPhone && (
+            <p>
+              <span className="text-lichen">Управляющий: </span>
+              <a href={`tel:${settings.managerPhone.replace(/[^\d+]/g, "")}`} className="whitespace-nowrap hover:text-berry">
+                {settings.managerPhone}
+              </a>
+            </p>
+          )}
           <div className="flex gap-4 pt-1">
             {settings.vk && (
               <a href={settings.vk} target="_blank" rel="noopener noreferrer" className="hover:text-berry">

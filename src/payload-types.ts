@@ -870,6 +870,10 @@ export interface Setting {
    * Если пусто — общий
    */
   banquetPhone?: string | null;
+  /**
+   * В «Контактах» и подвале. Пусто — не показывается
+   */
+  managerPhone?: string | null;
   email?: string | null;
   address: string;
   hours?:
@@ -1134,6 +1138,7 @@ export interface BusinessLunchSelect<T extends boolean = true> {
 export interface SettingsSelect<T extends boolean = true> {
   phone?: T;
   banquetPhone?: T;
+  managerPhone?: T;
   email?: T;
   address?: T;
   hours?:

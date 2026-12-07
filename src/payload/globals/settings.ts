@@ -13,6 +13,7 @@ export const Settings: GlobalConfig = {
       fields: [
         { name: "phone", label: "Телефон", type: "text", required: true, defaultValue: "+7 (922) 067-78-87" },
         { name: "banquetPhone", label: "Телефон для банкетов", type: "text", admin: { description: "Если пусто — общий" } },
+        { name: "managerPhone", label: "Телефон управляющего", type: "text", admin: { description: "В «Контактах» и подвале. Пусто — не показывается" } },
       ],
     },
     {

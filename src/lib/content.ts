@@ -41,6 +41,7 @@ export async function getSettings() {
   return {
     phone: s.phone,
     banquetPhone: s.banquetPhone ?? null,
+    managerPhone: s.managerPhone ?? null,
     email: s.email ?? null,
     address: s.address,
     hours: (s.hours ?? []).map((h) => ({ days: h.days, time: h.time })),

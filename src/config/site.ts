@@ -23,6 +23,13 @@ export const features = {
   onlinePayment: process.env.NEXT_PUBLIC_ONLINE_PAYMENT_ENABLED === "true",
 } as const;
 
+/** Карточки ресторана на картах — для плашек с рейтингом в подвале (ID взяты со старого сайта) */
+export const ratingWidgets = {
+  yandexOrgId: "181713472751",
+  dgisOrgId: "70000001066704778",
+  dgisBranchId: "70000001066704779",
+} as const;
+
 export type NavItem = { href: string; label: string };
 
 /**
