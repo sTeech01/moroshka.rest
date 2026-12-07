@@ -14,7 +14,7 @@ import { getDelivery, getHome, getPage, getPromos, getSettings } from "@/lib/con
 import { orderSection } from "@/lib/delivery";
 import { formatPrice, formatWeight } from "@/lib/format";
 import { getHallMenu, getMenu } from "@/lib/menu/get-menu";
-import { getVkNovelties } from "@/lib/vk-posts";
+import { getVkEvents, getVkNovelties } from "@/lib/vk-posts";
 import type { Dish } from "@/lib/menu/types";
 
 // Фирменные блюда кухни — для блока на главной, пока нет онлайн-заказов (ищутся в меню зала по названию)
@@ -31,7 +31,7 @@ export default async function HomePage() {
     getDelivery(),
   ]);
   // Новинки меню из группы ВК (#новинка_морошка) — лента «Новое в меню» после предложений
-  const novelties = await getVkNovelties(settings.vk);
+  const [novelties, events] = await Promise.all([getVkNovelties(settings.vk), getVkEvents(settings.vk)]);
   // Заказ на сайте: доставка и/или самовывоз (настраивается в админке); сейчас — только самовывоз
   const ordering = features.onlineOrders && (delivery.enabled || delivery.pickupEnabled);
 
@@ -79,6 +79,15 @@ export default async function HomePage() {
           <StageScene label="Новое в меню">
             <div className="container-site">
               <VkStories posts={novelties} eyebrow="Из нашей группы ВКонтакте" title="Новое в меню" />
+            </div>
+          </StageScene>
+        )}
+
+        {/* Афиша из группы ВК (#афиша_морошка): событие уходит с сайта после своей даты */}
+        {events.length > 0 && (
+          <StageScene label="Афиша">
+            <div className="container-site">
+              <VkStories posts={events} eyebrow="Из нашей группы ВКонтакте" title="Афиша" />
             </div>
           </StageScene>
         )}

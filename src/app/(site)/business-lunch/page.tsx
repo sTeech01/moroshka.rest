@@ -2,7 +2,9 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { LunchWeekMenu } from "@/components/business-lunch/lunch-week";
+import { VkStories } from "@/components/vk-stories";
 import { getBusinessLunch, getSettings } from "@/lib/content";
+import { getVkLunchPosts } from "@/lib/vk-posts";
 
 export async function generateMetadata(): Promise<Metadata> {
   const lunch = await getBusinessLunch();
@@ -21,6 +23,7 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function BusinessLunchPage() {
   const [lunch, settings] = await Promise.all([getBusinessLunch(), getSettings()]);
   if (!lunch.enabled) notFound();
+  const posts = await getVkLunchPosts(settings.vk);
   const tel = settings.phone.replace(/[^\d+]/g, "");
 
   return (
@@ -47,6 +50,13 @@ export default async function BusinessLunchPage() {
           </div>
         }
       />
+
+      {/* Посты о бизнес-ланче из группы ВК (#бизнесланч_морошка) за последние 2 недели */}
+      {posts.length > 0 && (
+        <section className="container-site mt-14 lg:mt-20">
+          <VkStories posts={posts} eyebrow="Из нашей группы ВКонтакте" title="Бизнес-ланч на этой неделе" />
+        </section>
+      )}
     </div>
   );
 }
