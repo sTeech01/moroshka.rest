@@ -8,7 +8,7 @@ import { PageSections } from "./page-sections";
 type Slug = Page["slug"];
 
 /**
- * Страница из коллекции «Страницы» Payload (about, delivery, privacy-policy, offer, rules).
+ * Страница из коллекции «Страницы» Payload (about, delivery, privacy-policy, consent, offer, rules).
  * Без секций — узкая текстовая колонка (документы); с секциями — шире, под фото.
  */
 export async function CmsPage({ slug }: { slug: Slug }) {

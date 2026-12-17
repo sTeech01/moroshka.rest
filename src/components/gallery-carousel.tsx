@@ -117,7 +117,7 @@ export function GalleryCarousel({ images, title }: { images: Img[]; title: strin
         }}
         onPointerUp={(e) => endDrag(e.clientX)}
         onPointerCancel={(e) => endDrag(e.clientX)}
-        className="carousel-track relative flex cursor-grab touch-pan-y overflow-hidden py-10 outline-none select-none lg:py-12"
+        className="carousel-track relative isolate flex cursor-grab touch-pan-y overflow-hidden py-10 outline-none select-none lg:py-12"
       >
         {images.map((img, i) => (
           <button

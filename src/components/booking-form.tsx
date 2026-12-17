@@ -126,9 +126,9 @@ export function BookingForm({ kind }: { kind: "table" | "banquet" }) {
         <label className="flex items-start gap-2.5 text-[13px] text-muted">
           <input type="checkbox" name="consent" required className="mt-0.5 accent-berry" />
           <span>
-            Согласен с{" "}
-            <Link href="/privacy-policy" className="text-text underline">
-              обработкой персональных данных
+            Даю{" "}
+            <Link href="/consent" className="text-text underline">
+              согласие на обработку персональных данных
             </Link>
           </span>
         </label>

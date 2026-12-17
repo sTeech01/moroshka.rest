@@ -238,7 +238,7 @@ export interface Promo {
 export interface Page {
   id: number;
   title: string;
-  slug: 'about' | 'delivery' | 'privacy-policy' | 'offer' | 'rules';
+  slug: 'about' | 'delivery' | 'privacy-policy' | 'consent' | 'offer' | 'rules';
   /**
    * Текст под ссылкой в поиске, до 160 символов
    */

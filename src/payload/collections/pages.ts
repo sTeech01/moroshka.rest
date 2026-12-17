@@ -6,7 +6,8 @@ import { revalidateHooks } from "../revalidate";
 export const PAGE_SLUGS = [
   { label: "О ресторане — /about", value: "about" },
   { label: "Условия доставки — внизу страницы /delivery", value: "delivery" },
-  { label: "Пользовательское соглашение — /privacy-policy", value: "privacy-policy" },
+  { label: "Политика обработки персональных данных — /privacy-policy", value: "privacy-policy" },
+  { label: "Согласие на обработку персональных данных — /consent", value: "consent" },
   { label: "Публичная оферта — /offer", value: "offer" },
   { label: "Правила посещения — /rules", value: "rules" },
 ];

@@ -98,12 +98,12 @@ export async function SiteFooter() {
             © {year} Ресторан «Морошка». {settings.legal}
           </span>
           <span className="flex flex-wrap gap-x-5 gap-y-2">
-            <Link href="/privacy-policy" className="hover:text-snow">Политика конфиденциальности</Link>
+            <Link href="/privacy-policy" className="hover:text-snow">Обработка персональных данных</Link>
             <Link href="/offer" className="hover:text-snow">Оферта</Link>
             <Link href="/rules" className="hover:text-snow">Правила посещения</Link>
             {/* Подпись разработчика — крайняя справа */}
             <a
-              href="https://max.ru/u/f9LHodD0cOLzkiVx1TmN_TiEhBPCeRO5ZJDFZjgiE11NqLDOAMmzLZoS42g"
+              href="https://nuvilix.ru"
               target="_blank"
               rel="noopener noreferrer"
               className="hover:text-snow"
