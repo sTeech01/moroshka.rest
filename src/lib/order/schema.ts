@@ -25,6 +25,7 @@ export const checkoutSchema = z
     comment: text(500).optional(),
     payment: z.enum(["cash", "card", "online"]),
     consent,
+    offer: z.boolean().refine((v) => v, "Нужно принять условия оферты"),
     // Ловушка для ботов: настоящий пользователь это поле не видит.
     // Заполненное поле не ошибка валидации — API отвечает «успехом», ничего не отправляя
     website: z.string().max(200).optional(),

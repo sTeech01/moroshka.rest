@@ -97,6 +97,7 @@ export function CheckoutForm() {
       comment: str("comment"),
       payment: (str("payment") ?? "cash") as CheckoutPayload["payment"],
       consent: f.get("consent") === "on",
+      offer: f.get("offer") === "on",
       website: str("website"),
       lines: lines.map((l) => ({
         productId: l.productId,
@@ -259,10 +260,16 @@ export function CheckoutForm() {
             Согласен с{" "}
             <Link href="/privacy-policy" className="text-text underline">
               обработкой персональных данных
-            </Link>{" "}
-            и{" "}
+            </Link>
+          </span>
+        </label>
+        {/* Отдельная отметка: согласие на обработку данных нельзя объединять с другими документами (ч. 1 ст. 9 152-ФЗ) */}
+        <label className="flex items-start gap-2.5 text-[13px] text-muted">
+          <input type="checkbox" name="offer" required className="mt-0.5 accent-berry" />
+          <span>
+            Принимаю условия{" "}
             <Link href="/offer" className="text-text underline">
-              условиями оферты
+              публичной оферты
             </Link>
           </span>
         </label>
