@@ -9,7 +9,8 @@ import { SiteHeader } from "@/components/layout/site-header";
 import { LazyBackgrounds } from "@/components/lazy-backgrounds";
 import { RestaurantJsonLd } from "@/components/restaurant-json-ld";
 import { features, siteConfig } from "@/config/site";
-import { getBusinessLunch, getDelivery } from "@/lib/content";
+import { getBusinessLunch, getDelivery, getSettings } from "@/lib/content";
+import { getVkLunchMenu } from "@/lib/vk-posts";
 import "./globals.css";
 
 // Шрифт всего сайта — Jost: свободная геометрическая гарнитура по мотивам Futura (Futura PT — в референсе
@@ -38,7 +39,8 @@ export const viewport: Viewport = {
 
 // Корневой layout сайта. У админки Payload свой — в app/(payload)
 export default async function SiteLayout({ children }: { children: React.ReactNode }) {
-  const [delivery, lunch] = await Promise.all([getDelivery(), getBusinessLunch()]);
+  const [delivery, lunch, settings] = await Promise.all([getDelivery(), getBusinessLunch(), getSettings()]);
+  const vkMenu = await getVkLunchMenu(settings.vk);
 
   return (
     // suppressHydrationWarning: атрибут data-lazy-bg ставит скрипт LazyBackgrounds до гидратации
@@ -52,7 +54,7 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
           {features.onlineOrders && <FloatingCart />}
         </DeliveryProvider>
         {features.onlineOrders && <CartHydrator />}
-        <LunchPopup lunch={lunch} />
+        <LunchPopup lunch={lunch} vkMenu={vkMenu} />
         <RestaurantJsonLd />
       </body>
     </html>

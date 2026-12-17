@@ -6,6 +6,7 @@ import { type CSSProperties, useCallback, useEffect, useRef, useState } from "re
 import { gubkinskyNow, LUNCH_DAYS, type LunchDayKey, type LunchGroup } from "@/lib/business-lunch";
 import type { BusinessLunchData } from "@/lib/content";
 import { formatPrice } from "@/lib/format";
+import type { VkLunchMenu } from "@/lib/vk-posts";
 
 const SEEN_KEY = "moroshka:lunch-popup-seen";
 const DEFAULT_INTRO = "Обед, который задаёт ритм дню";
@@ -24,10 +25,13 @@ const reducedMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)"
  * Один раз в день на браузер, только если на сегодня есть меню и ещё не прошло «Показывать окно до».
  * Адрес страницы читается из window, а не usePathname(): хук в layout ломал пререндер (см. README).
  *
+ * vkMenu — меню недели картинкой из группы ВК: показывается вместо блюд из админки, по будням;
+ * если его срок прошёл, окно не открывается — чтобы не показать устаревшее меню.
+ *
  * Анимации — в globals.css (.lunch-dialog): data-state="open" — появление каскадом,
  * "closing" — уход; сам dialog.close() (и размонтирование) — только после него.
  */
-export function LunchPopup({ lunch }: { lunch: BusinessLunchData }) {
+export function LunchPopup({ lunch, vkMenu }: { lunch: BusinessLunchData; vkMenu: VkLunchMenu | null }) {
   const ref = useRef<HTMLDialogElement>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
   const titleRef = useRef<HTMLHeadingElement>(null);
@@ -40,7 +44,7 @@ export function LunchPopup({ lunch }: { lunch: BusinessLunchData }) {
     if (!lunch.enabled || !lunch.popupEnabled) return;
     if (window.location.pathname.startsWith("/business-lunch")) return;
     const now = gubkinskyNow();
-    if (!lunch.week[now.day].length) return;
+    if (vkMenu ? vkMenu.expired || now.day === "sat" || now.day === "sun" : !lunch.week[now.day].length) return;
     if (lunch.popupUntil && now.time >= lunch.popupUntil) return;
     try {
       if (localStorage.getItem(SEEN_KEY) === now.date) return;
@@ -51,7 +55,7 @@ export function LunchPopup({ lunch }: { lunch: BusinessLunchData }) {
     // Небольшая пауза, чтобы гость сначала увидел первый экран
     const t = window.setTimeout(() => setDay(now.day), 1200);
     return () => window.clearTimeout(t);
-  }, [lunch]);
+  }, [lunch, vkMenu]);
 
   const updateFade = useCallback(() => {
     const el = scrollRef.current;
@@ -193,7 +197,22 @@ export function LunchPopup({ lunch }: { lunch: BusinessLunchData }) {
           aria-label={`Меню бизнес-ланча на ${dayName?.toLowerCase()}`}
           className="lunch-scroll min-h-0 flex-1 overflow-y-auto overscroll-contain px-6 pt-6 pb-4 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-berry/50 sm:px-11 sm:pt-8 sm:pb-6"
         >
-          <LunchColumns groups={lunch.week[day]} />
+          {vkMenu ? (
+            vkMenu.photos.map((p) => (
+              <Image
+                key={p.url}
+                src={p.url}
+                alt="Меню бизнес-ланча на эту неделю"
+                width={p.width}
+                height={p.height}
+                sizes="(min-width: 640px) 620px, 90vw"
+                onLoad={updateFade}
+                className="mx-auto mb-4 h-auto w-full max-w-[620px] rounded-[14px] last:mb-0"
+              />
+            ))
+          ) : (
+            <LunchColumns groups={lunch.week[day]} />
+          )}
         </div>
         <div
           aria-hidden

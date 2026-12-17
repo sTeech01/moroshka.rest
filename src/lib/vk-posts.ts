@@ -4,16 +4,16 @@ import { cacheLife, cacheTag } from "next/cache";
 /**
  * Посты из группы ресторана ВКонтакте на сайте. Сотрудники публикуют пост в группе с хэштегом —
  * сайт сам забирает такие посты (wall.get): текст, фото, дату и ссылку на пост.
- *   #акция_морошка   — спецпредложения → раздел «Акции» (/akcii);
- *   #новинка_морошка — блюда и новинки меню → лента «Новое в меню» на главной, а если в посте упомянуто
- *                      меню события («Крабье лето») — ещё и на странице этого события. Новинка уходит
- *                      через 60 дней: цена у таких постов напечатана прямо на фото и может устареть;
- *   #бизнесланч_морошка — посты о бизнес-ланче → страница «Бизнес-ланч», 14 дней;
- *   #афиша_морошка      — мероприятия → блок «Афиша» на главной; скрывается после даты события
- *                         (первая дата в тексте), без даты — через 30 дней.
+ *   #акция_морошка      — спецпредложения → раздел «Акции» (/akcii);
+ *   #новинка_морошка    — блюда и новинки меню → лента «Новое в меню» на главной, а если в посте упомянуто
+ *                         меню события («Крабье лето») — ещё и на странице этого события; 60 дней:
+ *                         цена у таких постов бывает напечатана на фото и может устареть;
+ *   #бизнесланч_морошка — меню бизнес-ланча на неделю КАРТИНКОЙ → заменяет меню из админки на странице
+ *                         «Бизнес-ланч» и в окне на главной (только самый свежий пост с фото);
+ *   #афиша_морошка      — мероприятия → блок «Афиша» на главной; до последней даты в тексте, без даты — 30 дней.
  * Хэштеги согласованы с рестораном 07.12.2026.
  * Хэштег сняли или пост удалили — пост пропадает с сайта. Если в тексте есть срок («до 30 ноября»,
- * «до 30.11»), после него пост скрывается. Контакты в конце поста (телефон, адрес, сайт) убираются.
+ * «с 14.12.26 по 18.12.26»), после него пост скрывается. Подпись с контактами в конце поста убирается.
  *
  * Настройки (.env):
  *   VK_SERVICE_TOKEN — сервисный ключ доступа приложения ВК (vk.com/apps?act=manage → приложение → Ключи доступа).
@@ -29,6 +29,8 @@ export const LUNCH_HASHTAG = "#бизнесланч_морошка";
 export const EVENT_HASHTAG = "#афиша_морошка";
 /** Сколько дней пост держится на сайте */
 const NOVELTY_DAYS = 60;
+/** Меню ланча недельное: без срока в тексте считаем его действующим неделю, показываем не дольше двух */
+const LUNCH_VALID_DAYS = 7;
 const LUNCH_DAYS_ON_SITE = 14;
 const EVENT_DAYS_ON_SITE = 30;
 
@@ -70,84 +72,142 @@ export function vkDomain(link: string | null | undefined): string | null {
   return m ? m[1] : null;
 }
 
-/** «до 30 ноября», «до 30.11», «до 30.11.2026» → конец этого дня (ISO); год — ближайший после публикации */
-export function parseUntil(text: string, posted: Date, prefix = "до\\s+"): string | null {
-  let day: number, month: number, year: number | null = null;
-  // Первое «число + месяц» («3 варианта» — не дата, ищем дальше)
-  const words = [...text.matchAll(new RegExp(`${prefix}(\\d{1,2})\\s+([а-яё]+)`, "gi"))].find((m) =>
-    MONTHS.some((mon) => m[2].toLowerCase().startsWith(mon)),
-  );
-  const digits = text.match(new RegExp(`${prefix}(\\d{1,2})\\.(\\d{1,2})(?:\\.(\\d{2,4}))?`, "i"));
-  if (words) {
-    const i = MONTHS.findIndex((m) => words[2].toLowerCase().startsWith(m));
-    if (i < 0) return null;
-    day = Number(words[1]);
-    month = i;
-  } else if (digits) {
-    day = Number(digits[1]);
-    month = Number(digits[2]) - 1;
-    if (digits[3]) year = Number(digits[3].length === 2 ? `20${digits[3]}` : digits[3]);
-  } else return null;
-  if (day < 1 || day > 31 || month < 0 || month > 11) return null;
+const DAY_MS = 86_400_000;
+/** Перед датой окончания: «до 30 ноября», «с 14.12 по 18.12» */
+const END_PREFIX = "(?<![а-яё])(?:до|по)\\s+";
+/** Любая дата в тексте афиши: «28 декабря», «23–27 декабря» → 27 */
+const ANY_PREFIX = "(?<![\\d.:])";
 
-  const end = (y: number) => new Date(Date.UTC(y, month, day, 23 - TZ_OFFSET_H, 59, 59));
-  if (year) return end(year).toISOString();
-  const y = posted.getUTCFullYear();
-  // «до 10 января» в посте от 20 декабря — это следующий год
-  return (end(y) < posted ? end(y + 1) : end(y)).toISOString();
+/**
+ * Даты из текста → конец этих дней по Губкинскому. Год, если не указан, — ближайший после публикации.
+ * «3 варианта», «до 15.00» — не даты, пропускаются.
+ */
+function findDates(text: string, posted: Date, prefix: string): Date[] {
+  const end = (y: number, m: number, d: number) => new Date(Date.UTC(y, m, d, 23 - TZ_OFFSET_H, 59, 59));
+  const found: [day: number, month: number, year: number | null][] = [];
+  for (const m of text.matchAll(new RegExp(`${prefix}(\\d{1,2})\\s+([а-яё]+)`, "gi")))
+    found.push([Number(m[1]), MONTHS.findIndex((mon) => m[2].toLowerCase().startsWith(mon)), null]);
+  for (const m of text.matchAll(new RegExp(`${prefix}(\\d{1,2})\\.(\\d{2})(?:\\.(\\d{4}|\\d{2}))?(?!\\d)`, "gi")))
+    found.push([Number(m[1]), Number(m[2]) - 1, m[3] ? Number(m[3].length === 2 ? `20${m[3]}` : m[3]) : null]);
+
+  return found
+    .filter(([d, m]) => d >= 1 && d <= 31 && m >= 0 && m <= 11)
+    .map(([d, m, year]) => {
+      if (year) return end(year, m, d);
+      const y = posted.getUTCFullYear();
+      // «до 10 января» в посте от 20 декабря — это следующий год
+      return end(y, m, d) < posted ? end(y + 1, m, d) : end(y, m, d);
+    })
+    // Дата, которая «ближайшая» только через полгода с лишним, — это упоминание прошедшего дня
+    .filter((date) => date.getTime() - posted.getTime() < 183 * DAY_MS);
 }
 
-/** Строки с контактами в конце поста — на сайте они лишние: телефон, адрес, ссылка на сайт */
-const CONTACT_LINE = /^[\s📞☎📍🌐👉➡️]*(?:\+7[\s(\d]|8\s?\(?9\d\d|(?:г\.\s*Губкинский,?\s*)?мкр\.?\s*\d|(?:https?:\/\/)?moroshka\.rest)/iu;
+/** Срок поста: «до 30 ноября», «до 30.11», «с 14.12.26 по 18.12.26» → конец последнего дня (ISO) */
+export function parseUntil(text: string, posted: Date): string | null {
+  return findDates(text, posted, END_PREFIX)[0]?.toISOString() ?? null;
+}
 
-/** Ссылки ВК «[club123|Морошка]», «[id1|Иван]» → «Морошка», «Иван»; хэштеги и контакты убираем */
+/** Афиша: последняя дата в тексте — день, когда событие закончится */
+export function parseEventEnd(text: string, posted: Date): string | null {
+  const dates = findDates(text, posted, ANY_PREFIX);
+  return dates.length ? new Date(Math.max(...dates.map(Number))).toISOString() : null;
+}
+
+/** Строки подписи в конце поста — на сайте они лишние: телефон, адрес, ссылка на сайт */
+const CONTACT_LINE = /^[\s📞☎📍🌐👉➡️]*(?:\+7[\s(\d]|8\s?\(?9\d\d|(?:г\.\s*Губкинский,?\s*)?мкр\.?\s*\d|(?:https?:\/\/)?moroshka\.rest)/iu;
+const HASHTAG = /(^|\s)#[\p{L}\d_@]+/gu;
+
+/** Убирает подпись с конца; телефон после «…бронирование по телефону:» — часть текста, остаётся */
+function dropSignature(lines: string[]): string[] {
+  const out = [...lines];
+  while (out.length) {
+    const last = out[out.length - 1].trim();
+    const before = out.slice(0, -1).findLast((l) => l.trim())?.trim();
+    if (last && !(CONTACT_LINE.test(last) && !before?.endsWith(":"))) break;
+    out.pop();
+  }
+  return out;
+}
+
+/** Ссылки ВК «[club123|Морошка]», «[id1|Иван]» → «Морошка», «Иван»; хэштеги и подпись убираем */
 const cleanText = (text: string) =>
-  text
-    .split("\n")
-    .filter((line) => !CONTACT_LINE.test(line))
+  dropSignature(
+    text
+      .replace(/\[(?:club|public|id)\d+\|([^\]]+)\]/g, "$1")
+      .replace(HASHTAG, "$1")
+      .split("\n")
+      .map((line) => line.trimEnd()),
+  )
     .join("\n")
-    .replace(/\[(?:club|public|id)\d+\|([^\]]+)\]/g, "$1")
-    .replace(/(^|\s)#[\p{L}\d_@]+/gu, "$1")
-    .replace(/[ \t]+\n/g, "\n")
     .replace(/\n{3,}/g, "\n\n")
     .trim();
 
 const biggest = (p: NonNullable<VkAttachment["photo"]>) =>
   p.orig_photo ?? p.sizes.reduce((a, b) => (b.width * b.height > a.width * a.height ? b : a));
 
-/**
- * Посты стены с хэштегом, без просроченных; закреплённый пост — первым, дальше свежие.
- * eventDate — для афиши: если срока «до …» нет, пост скрывается после первой даты в тексте
- * («28 ноября в 19:00» — после 28 ноября).
- */
-export function pickPosts(posts: RawPost[], hashtag: string, now = new Date(), maxAgeDays?: number, eventDate = false): VkPost[] {
-  const tag = hashtag.toLowerCase();
-  const oldest = maxAgeDays ? now.getTime() - maxAgeDays * 86_400_000 : 0;
-  return posts
-    .filter((p) => !p.marked_as_ads && p.text.toLowerCase().includes(tag))
-    .sort((a, b) => (b.is_pinned ?? 0) - (a.is_pinned ?? 0) || b.date - a.date)
-    .map((p) => {
-      // Репост: хэштег у нашего поста, фото и текст — часто у исходного
-      const source = p.copy_history?.[0];
-      const raw = cleanText([p.text, source?.text].filter(Boolean).join("\n\n"));
-      const [first, ...rest] = raw.split("\n");
-      const posted = new Date(p.date * 1000);
-      const photos = [...(p.attachments ?? []), ...(source?.attachments ?? [])]
-        .filter((a) => a.type === "photo" && a.photo)
-        .map((a) => biggest(a.photo!))
-        .map(({ url, width, height }) => ({ url, width, height }));
-      return {
-        id: `${p.owner_id}_${p.id}`,
-        url: `https://vk.com/wall${p.owner_id}_${p.id}`,
-        date: posted.toISOString(),
-        until: parseUntil(p.text, posted) ?? (eventDate ? parseUntil(p.text, posted, "(?:^|[^\\d.])") : null),
-        title: first.trim(),
-        text: rest.join("\n").trim(),
-        photos,
-      };
-    })
-    .filter((p) => (p.title || p.photos.length) && (!p.until || new Date(p.until) > now) && new Date(p.date).getTime() >= oldest);
+/** Пост ВК → данные для сайта */
+function toPost(p: RawPost, isEvent = false): VkPost {
+  // Репост: хэштег у нашего поста, фото и текст — часто у исходного
+  const source = p.copy_history?.[0];
+  const [first, ...rest] = cleanText([p.text, source?.text].filter(Boolean).join("\n\n")).split("\n");
+  const posted = new Date(p.date * 1000);
+  return {
+    id: `${p.owner_id}_${p.id}`,
+    url: `https://vk.com/wall${p.owner_id}_${p.id}`,
+    date: posted.toISOString(),
+    until: isEvent ? parseEventEnd(p.text, posted) : parseUntil(p.text, posted),
+    title: first.trim(),
+    text: rest.join("\n").trim(),
+    photos: [...(p.attachments ?? []), ...(source?.attachments ?? [])]
+      .filter((a) => a.type === "photo" && a.photo)
+      .map((a) => biggest(a.photo!))
+      .map(({ url, width, height }) => ({ url, width, height })),
+  };
 }
+
+const tagged = (posts: RawPost[], hashtag: string) =>
+  posts.filter((p) => !p.marked_as_ads && p.text.toLowerCase().includes(hashtag.toLowerCase()));
+
+/**
+ * Посты стены с хэштегом; закреплённый — первым, дальше свежие. Пост со сроком держится до него,
+ * без срока — maxAgeDays дней. isEvent — для афиши: срок — последняя дата в тексте.
+ */
+export function pickPosts(posts: RawPost[], hashtag: string, now = new Date(), maxAgeDays = Infinity, isEvent = false): VkPost[] {
+  return tagged(posts, hashtag)
+    .sort((a, b) => (b.is_pinned ?? 0) - (a.is_pinned ?? 0) || b.date - a.date)
+    .map((p) => toPost(p, isEvent))
+    .filter((p) => p.title || p.photos.length)
+    .filter((p) => (p.until ? new Date(p.until) > now : now.getTime() - new Date(p.date).getTime() < maxAgeDays * DAY_MS));
+}
+
+export type VkLunchMenu = {
+  photos: VkPost["photos"];
+  url: string;
+  /** «Меню действует с 14.12.26 по 18.12.26» — строка из поста */
+  period: string | null;
+  /** Срок прошёл (выходные, пост на новую неделю ещё не вышел) */
+  expired: boolean;
+};
+
+/** Меню бизнес-ланча — только самый свежий пост с фото, не старше двух недель */
+export function pickLunchMenu(posts: RawPost[], now = new Date()): VkLunchMenu | null {
+  const post = tagged(posts, LUNCH_HASHTAG)
+    .sort((a, b) => b.date - a.date)
+    .map((p) => toPost(p))
+    .find((p) => p.photos.length);
+  if (!post) return null;
+  const age = now.getTime() - new Date(post.date).getTime();
+  if (age > LUNCH_DAYS_ON_SITE * DAY_MS) return null;
+  return {
+    photos: post.photos,
+    url: post.url,
+    period: `${post.title}\n${post.text}`.split("\n").find((l) => /меню\s+действует/i.test(l))?.trim() ?? null,
+    expired: post.until ? new Date(post.until) < now : age > LUNCH_VALID_DAYS * DAY_MS,
+  };
+}
+
+/** Последний удачный ответ: если ВК временно не отвечает, разделы не пустеют (живёт до перезапуска сервера) */
+let lastWall: RawPost[] = [];
 
 /** Последние 100 постов группы. Нет ключа или ВК не ответил — пустой список (разделы покажут «пока нет») */
 async function getWall(groupLink: string | null): Promise<RawPost[]> {
@@ -161,13 +221,14 @@ async function getWall(groupLink: string | null): Promise<RawPost[]> {
 
   try {
     const body = new URLSearchParams({ domain, count: "100", filter: "owner", access_token: token, v: "5.199" });
-    const res = await fetch(`${API}/wall.get`, { method: "POST", body });
+    const res = await fetch(`${API}/wall.get`, { method: "POST", body, signal: AbortSignal.timeout(10_000) });
     const data = (await res.json()) as { response?: { items: RawPost[] }; error?: { error_code: number; error_msg: string } };
     if (!data.response) throw new Error(data.error ? `${data.error.error_code} ${data.error.error_msg}` : String(res.status));
-    return data.response.items;
+    lastWall = data.response.items;
+    return lastWall;
   } catch (error) {
     console.error("[vk-posts] wall.get", error);
-    return [];
+    return lastWall;
   }
 }
 
@@ -187,12 +248,12 @@ export async function getVkNovelties(groupLink: string | null): Promise<VkPost[]
   return pickPosts(await getWall(groupLink), NOVELTY_HASHTAG, new Date(), NOVELTY_DAYS);
 }
 
-/** Бизнес-ланч (#бизнесланч_морошка) за последние 14 дней — страница «Бизнес-ланч» */
-export async function getVkLunchPosts(groupLink: string | null): Promise<VkPost[]> {
+/** Меню бизнес-ланча (#бизнесланч_морошка) — страница «Бизнес-ланч» и окно на главной */
+export async function getVkLunchMenu(groupLink: string | null): Promise<VkLunchMenu | null> {
   "use cache";
   cacheLife({ stale: 300, revalidate: 600, expire: 86400 });
   cacheTag(VK_POSTS_TAG);
-  return pickPosts(await getWall(groupLink), LUNCH_HASHTAG, new Date(), LUNCH_DAYS_ON_SITE);
+  return pickLunchMenu(await getWall(groupLink));
 }
 
 /** Афиша (#афиша_морошка): события до их даты (без даты — 30 дней) — главная, блок «Афиша» */

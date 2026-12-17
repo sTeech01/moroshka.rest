@@ -87,7 +87,7 @@ export default async function HomePage() {
         {events.length > 0 && (
           <StageScene label="Афиша">
             <div className="container-site">
-              <VkStories posts={events} eyebrow="Из нашей группы ВКонтакте" title="Афиша" />
+              <VkStories byPost posts={events} eyebrow="Из нашей группы ВКонтакте" title="Афиша" />
             </div>
           </StageScene>
         )}
