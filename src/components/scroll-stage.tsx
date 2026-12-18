@@ -16,8 +16,9 @@ export function ScrollStage({ children, bg = "berries" }: { children: React.Reac
         <StageFit />
       </div>
     );
+  // Сцены с фото-фоном тёмные и в светлой теме (theme-dark): текст поверх фото должен оставаться светлым
   return (
-    <div className="relative isolate">
+    <div className="theme-dark relative isolate">
       {/* Слой на всю высоту сцены, в нём фон высотой в экран «прилипает» к окну и кончается ровно с концом сцены
           (с отрицательным отступом sticky-фон вылезал бы за сцену на целый экран и закрывал следующий раздел) */}
       <div aria-hidden className="absolute inset-0 -z-10">

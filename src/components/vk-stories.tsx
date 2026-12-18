@@ -116,7 +116,7 @@ function PostDialog({ post, start, onClose }: { post: VkPost; start: number; onC
         if (e.key === "ArrowRight") step(1);
         if (e.key === "ArrowLeft") step(-1);
       }}
-      className="m-auto h-dvh max-h-none w-dvw max-w-none overflow-y-auto bg-transparent p-0 text-snow backdrop:bg-night/90 backdrop:backdrop-blur-sm"
+      className="theme-dark m-auto h-dvh max-h-none w-dvw max-w-none overflow-y-auto bg-transparent p-0 text-snow backdrop:bg-night/90 backdrop:backdrop-blur-sm"
     >
       <div
         className="flex min-h-full flex-col items-center justify-center gap-6 px-4 py-16 md:flex-row md:gap-10 md:px-10"

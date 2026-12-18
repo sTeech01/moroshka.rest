@@ -125,7 +125,7 @@ export function RecordFeature({ section, bare = false }: { section: Extract<Page
       <div className="grid items-center gap-12 lg:grid-cols-[minmax(0,1.12fr)_minmax(0,0.88fr)] lg:gap-10">
         <div>
           <div className="flex flex-wrap items-center gap-x-5 gap-y-3">
-            <span className="inline-block rounded-[12px] bg-[#f4ecdf] px-3.5 py-2 shadow-[0_10px_30px_-14px_rgb(0_0_0/0.6)]">
+            <span className="record-logo inline-block rounded-[12px] bg-[#f4ecdf] px-3.5 py-2 shadow-[0_10px_30px_-14px_rgb(0_0_0/0.6)]">
               <Image src={RECORD_LOGO.src} alt={RECORD_LOGO.alt} width={RECORD_LOGO.width} height={RECORD_LOGO.height} className="h-11 w-auto lg:h-12" />
             </span>
             {section.eyebrow && (

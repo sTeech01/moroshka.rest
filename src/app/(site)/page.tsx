@@ -111,7 +111,7 @@ export default async function HomePage() {
                 <Link
                   key={tile.title}
                   href={tile.href}
-                  className={`group relative block aspect-[4/5] overflow-hidden shadow-(--shadow-soft) sm:aspect-[4/3] lg:aspect-[16/11] ${i ? "shape-leaf-alt lg:mt-8" : "shape-leaf"}`}
+                  className={`theme-dark group relative block aspect-[4/5] overflow-hidden shadow-(--shadow-soft) sm:aspect-[4/3] lg:aspect-[16/11] ${i ? "shape-leaf-alt lg:mt-8" : "shape-leaf"}`}
                 >
                   {tile.image && (
                     <Image src={tile.image.url} alt="" fill sizes="50vw" className="object-cover transition-transform duration-700 group-hover:scale-[1.03]" />

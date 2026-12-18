@@ -6,6 +6,7 @@ import { DeliveryProvider } from "@/components/delivery-context";
 import { FloatingCart } from "@/components/layout/cart-button";
 import { SiteFooter } from "@/components/layout/site-footer";
 import { SiteHeader } from "@/components/layout/site-header";
+import { ThemeScript } from "@/components/layout/theme-toggle";
 import { LazyBackgrounds } from "@/components/lazy-backgrounds";
 import { RestaurantJsonLd } from "@/components/restaurant-json-ld";
 import { features, siteConfig } from "@/config/site";
@@ -51,9 +52,10 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
   const vkMenu = await getVkLunchMenu(settings.vk);
 
   return (
-    // suppressHydrationWarning: атрибут data-lazy-bg ставит скрипт LazyBackgrounds до гидратации
+    // suppressHydrationWarning: атрибуты data-lazy-bg и data-theme ставят скрипты LazyBackgrounds и ThemeScript до гидратации
     <html lang="ru" className={`${jost.variable} ${cormorant.variable} h-full antialiased`} suppressHydrationWarning>
       <body className="flex min-h-full flex-col font-sans">
+        <ThemeScript />
         <LazyBackgrounds />
         <DeliveryProvider value={delivery}>
           <SiteHeader />

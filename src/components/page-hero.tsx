@@ -32,7 +32,7 @@ export function PageHero({ image, video, eyebrow, badge, title, subtitle, action
 
   return (
     // data-hero-overlay — по нему шапка (HeaderShell) становится прозрачной, пока страница не прокручена
-    <section data-hero-overlay className="relative isolate -mt-16 h-svh max-h-[1100px] min-h-[620px] overflow-hidden lg:-mt-[76px]">
+    <section data-hero-overlay className="theme-dark relative isolate -mt-16 h-svh max-h-[1100px] min-h-[620px] overflow-hidden lg:-mt-[76px]">
       {video ? (
         <>
           {/* Ролик приглушён: заказчик просил «не так ярко и светло», и белый логотип терялся на светлом кадре */}

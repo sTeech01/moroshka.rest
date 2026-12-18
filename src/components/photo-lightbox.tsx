@@ -28,7 +28,7 @@ export function useLightbox(images: Img[]) {
     <dialog
       ref={dialogRef}
       aria-label="Просмотр фото"
-      className="lightbox m-auto h-dvh max-h-none w-dvw max-w-none bg-transparent p-0 text-snow backdrop:bg-night/90 backdrop:backdrop-blur-sm"
+      className="lightbox theme-dark m-auto h-dvh max-h-none w-dvw max-w-none bg-transparent p-0 text-snow backdrop:bg-night/90 backdrop:backdrop-blur-sm"
       onClose={() => {
         setIndex(null);
         document.documentElement.style.overflow = "";

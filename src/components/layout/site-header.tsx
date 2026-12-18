@@ -5,6 +5,7 @@ import { getDelivery, getSettings } from "@/lib/content";
 import { CartButton } from "./cart-button";
 import { HeaderShell } from "./header-shell";
 import { MobileNav } from "./mobile-nav";
+import { ThemeToggle } from "./theme-toggle";
 
 /** Шапка тёмная на всех страницах; на главной до прокрутки — прозрачная поверх фото (HeaderShell) */
 export async function SiteHeader() {
@@ -46,6 +47,8 @@ export async function SiteHeader() {
             Забронировать стол
           </Link>
           {ordering && <CartButton />}
+          {/* На телефоне переключатель — в меню: в шапке рядом с телефоном и корзиной ему тесно */}
+          <ThemeToggle className="hidden sm:grid" />
           <MobileNav phone={settings.phone} items={navigation} />
         </div>
       </div>

@@ -134,7 +134,7 @@ export function GalleryCarousel({ images, title }: { images: Img[]; title: strin
             {/* Значок «увеличить» — у центрального кадра при наведении */}
             <span
               aria-hidden
-              className={`absolute right-3 bottom-3 grid h-10 w-10 place-items-center rounded-full bg-night/50 text-snow opacity-0 ring-1 ring-snow/25 backdrop-blur-sm transition-opacity duration-300 ${i === current ? "group-hover:opacity-100" : ""}`}
+              className={`theme-dark absolute right-3 bottom-3 grid h-10 w-10 place-items-center rounded-full bg-night/50 text-snow opacity-0 ring-1 ring-snow/25 backdrop-blur-sm transition-opacity duration-300 ${i === current ? "group-hover:opacity-100" : ""}`}
             >
               <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round">
                 <circle cx="11" cy="11" r="6.5" />

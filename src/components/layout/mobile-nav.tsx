@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import type { NavItem } from "@/config/site";
+import { ThemeToggle } from "./theme-toggle";
 
 export function MobileNav({ phone, items }: { phone: string; items: NavItem[] }) {
   const [open, setOpen] = useState(false);
@@ -38,6 +39,10 @@ export function MobileNav({ phone, items }: { phone: string; items: NavItem[] })
           <Link href="/#booking" className="btn btn-berry mt-4">
             Забронировать стол
           </Link>
+          <div className="mt-6 flex items-center gap-3 px-3 text-[15px] text-lichen sm:hidden">
+            <ThemeToggle />
+            Светлая / тёмная тема
+          </div>
         </nav>
       )}
     </div>
