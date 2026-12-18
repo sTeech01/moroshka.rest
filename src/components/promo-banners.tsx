@@ -71,7 +71,7 @@ export function HomePromos({ promos, afishaHref }: { promos: PromoItem[]; afisha
         label: p.linkLabel || "Подробнее",
         tone: "forest",
         art: lunch
-          ? { src: "/images/home/now-lunch-art.webp", alt: "", illustration: true }
+          ? { src: "/images/home/now-lunch-art.svg", alt: "", illustration: true }
           : p.image
             ? { src: p.image.url, alt: p.image.alt, illustration: false }
             : undefined,
@@ -85,7 +85,7 @@ export function HomePromos({ promos, afishaHref }: { promos: PromoItem[]; afisha
       href: afishaHref,
       label: "Открыть афишу",
       tone: "wine",
-      art: { src: "/images/home/now-afisha-art.webp", alt: "", illustration: true },
+      art: { src: "/images/home/now-afisha-art.svg", alt: "", illustration: true },
     });
   if (cards.length === 0) return null;
 
@@ -113,7 +113,7 @@ function NowCard({ card }: { card: NowCardData }) {
     <>
       {card.art && (
         <div aria-hidden={card.art.illustration || undefined} className={`now-card-art ${card.art.illustration ? "" : "now-card-photo"}`}>
-          <Image src={card.art.src} alt={card.art.alt} fill sizes="(min-width: 768px) 260px, 45vw" className={card.art.illustration ? "object-contain object-right-bottom" : "object-cover"} />
+          <Image src={card.art.src} alt={card.art.alt} fill unoptimized={card.art.illustration} sizes="(min-width: 768px) 260px, 45vw" className={card.art.illustration ? "object-contain object-right-bottom" : "object-cover"} />
         </div>
       )}
       <div className="relative flex h-full max-w-[64%] flex-col">
