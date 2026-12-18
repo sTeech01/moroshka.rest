@@ -1,6 +1,7 @@
 import Image from "next/image";
-import type { PageSection } from "@/lib/content";
+import type { PageSection, RichTextData } from "@/lib/content";
 import { CmsContent } from "./cms-content";
+import { RecordCollage } from "./record-collage";
 
 /** Секции страницы из CMS (Страницы → Секции): «Текст + фото» и «Событие с цифрами» */
 export function PageSections({ sections }: { sections: PageSection[] }) {
@@ -37,17 +38,13 @@ export const RECORD_LOGO = { src: "/images/about/kniga-rekordov-rossii.webp", al
 
 /** Секция «Событие с цифрами» — на «О ресторане» (на главной рекорд показывает RecordShowcase) */
 export function Highlight({ section }: { section: Extract<PageSection, { kind: "highlight" }> }) {
-  // Секция о рекорде (ссылка на Книгу рекордов России) — с официальным логотипом над заголовком
-  // и фоном «Фон для предложения №1» (тёмная зелень, золотая гравюра морошки в правом нижнем углу)
+  // Секция о рекорде (ссылка на Книгу рекордов России) — отдельная вёрстка RecordFeature
   const isRecord = section.link?.url.includes("knigarekordovrossii.ru") ?? false;
+  if (isRecord) return <RecordFeature section={section} />;
   return (
-    <section data-bg className={`${isRecord ? "record-surface" : "surface-moss"} rounded-panel p-6 shadow-(--shadow-soft) sm:p-10 lg:p-14`}>
+    <section className="surface-moss rounded-panel p-6 shadow-(--shadow-soft) sm:p-10 lg:p-14">
       <div className="text-center">
-        {isRecord && (
-          <span className="mb-6 inline-block rounded-[12px] bg-white px-4 py-2.5">
-            <Image src={RECORD_LOGO.src} alt={RECORD_LOGO.alt} width={RECORD_LOGO.width} height={RECORD_LOGO.height} className="h-14 w-auto lg:h-16" />
-          </span>
-        )}
+
         {section.eyebrow && <p className="eyebrow text-berry">{section.eyebrow}</p>}
         <h2 className="h-display mx-auto mt-4 max-w-3xl text-4xl lg:text-5xl">{section.title}</h2>
       </div>
@@ -88,6 +85,106 @@ export function Highlight({ section }: { section: Extract<PageSection, { kind: "
             ))}
           </div>
         )}
+      </div>
+    </section>
+  );
+}
+
+type RichNode = { type?: string; children?: unknown[] };
+/** Часть текста из админки: те же настройки редактора, но только выбранные абзацы */
+function pickNodes(data: RichTextData, nodes: unknown[]): RichTextData | null {
+  if (nodes.length === 0) return null;
+  return { ...data, root: { ...data.root, children: nodes } } as RichTextData;
+}
+
+/**
+ * Блок рекорда на «О ресторане» — по референсу заказчика: слева логотип Книги рекордов | подпись,
+ * крупный заголовок антиквой, вводный абзац, цифры между золотыми линиями, ещё абзац и кнопка;
+ * справа коллаж из фото (по клику — крупно). Фон — «Фон для предложения №1», гравюра морошки слева внизу.
+ * Текст из админки делится по абзацам: 2-й — вводный, 3-й — под цифрами, остальные — в «Подробнее о рекорде».
+ * Если абзацев меньше трёх — вводный 1-й, под цифрами 2-й.
+ */
+function RecordFeature({ section }: { section: Extract<PageSection, { kind: "highlight" }> }) {
+  const nodes = ((section.content?.root as RichNode | undefined)?.children ?? []) as unknown[];
+  const [leadAt, afterAt] = nodes.length >= 3 ? [1, 2] : [0, 1];
+  const lead = section.content && pickNodes(section.content, nodes.slice(leadAt, leadAt + 1));
+  const after = section.content && pickNodes(section.content, nodes.slice(afterAt, afterAt + 1));
+  const rest = section.content && pickNodes(section.content, nodes.filter((_, i) => i !== leadAt && i !== afterAt));
+  // В полосе — только цифры (как на референсе); слово вроде «Бесплатно» повторяет абзац под цифрами
+  const stats = section.stats.filter((st) => /\d/.test(st.value));
+
+  return (
+    <section data-bg className="record-hero rounded-panel px-6 py-10 sm:px-10 sm:py-12 lg:px-14 lg:py-14">
+      <div className="grid items-center gap-12 lg:grid-cols-[minmax(0,1.12fr)_minmax(0,0.88fr)] lg:gap-10">
+        <div>
+          <div className="flex flex-wrap items-center gap-x-5 gap-y-3">
+            <span className="inline-block rounded-[12px] bg-[#f4ecdf] px-3.5 py-2 shadow-[0_10px_30px_-14px_rgb(0_0_0/0.6)]">
+              <Image src={RECORD_LOGO.src} alt={RECORD_LOGO.alt} width={RECORD_LOGO.width} height={RECORD_LOGO.height} className="h-11 w-auto lg:h-12" />
+            </span>
+            {section.eyebrow && (
+              <p className="flex items-center gap-5 text-[11.5px] font-medium tracking-[0.2em] text-balance text-berry uppercase sm:text-[13px] sm:tracking-[0.28em]">
+                <span aria-hidden className="hidden h-7 w-px shrink-0 bg-berry/70 sm:block" />
+                {section.eyebrow}
+              </p>
+            )}
+          </div>
+
+          <h2 className="mt-7 font-serif text-[2.5rem] leading-[1.04] font-medium tracking-[-0.01em] text-snow sm:text-[3.2rem] lg:text-[2.9rem] xl:text-[3.4rem]">
+            {/* Тире не отрывается от «Морошки» переносом */}
+            {section.title.replace(" — ", " — ")}
+          </h2>
+          {lead && (
+            <div className="mt-6 max-w-xl [&_.prose-moroshka]:text-[17px] [&_.prose-moroshka]:leading-[1.55] [&_.prose-moroshka]:text-snow/90 sm:[&_.prose-moroshka]:text-[19px]">
+              <CmsContent data={lead} />
+            </div>
+          )}
+
+          {stats.length > 0 && (
+            <dl
+              className="record-stats mt-8 grid max-w-xl border-y border-berry/45 py-6 sm:py-7"
+              style={{ gridTemplateColumns: `repeat(${stats.length}, minmax(0, 1fr))` }}
+            >
+              {stats.map((st, i) => (
+                <div key={st.value} className={`px-2 text-center ${i > 0 ? "border-l border-berry/45" : ""}`}>
+                  <dt className="sr-only">{st.label ?? st.value}</dt>
+                  <dd>
+                    <span className="block font-serif text-[2.4rem] leading-none font-medium whitespace-nowrap text-berry lining-nums sm:text-[3.2rem] xl:text-[3.6rem]">
+                      {st.value}
+                    </span>
+                    {st.label && <span className="mt-2.5 block text-[13px] leading-snug text-snow/80 sm:text-[15px]">{st.label}</span>}
+                  </dd>
+                </div>
+              ))}
+            </dl>
+          )}
+
+          {after && (
+            <div className="mt-6 max-w-xl [&_.prose-moroshka]:text-[16px] [&_.prose-moroshka]:leading-[1.55] [&_.prose-moroshka]:text-snow/85 sm:[&_.prose-moroshka]:text-[17px]">
+              <CmsContent data={after} />
+            </div>
+          )}
+
+          <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-4">
+            {section.link && (
+              <a href={section.link.url} target="_blank" rel="noopener noreferrer" className="btn btn-berry h-auto min-h-12 py-3 text-center">
+                {section.link.label} <span aria-hidden>↗</span>
+              </a>
+            )}
+          </div>
+          {rest && (
+            <details className="record-more group mt-6 max-w-xl">
+              <summary className="inline-flex cursor-pointer list-none items-center gap-2 text-[15px] text-snow/75 underline decoration-berry/50 underline-offset-[6px] transition-colors hover:text-snow [&::-webkit-details-marker]:hidden">
+                Подробнее о рекорде
+                <span aria-hidden className="text-berry transition-transform duration-300 group-open:rotate-180">↓</span>
+              </summary>
+              <div className="mt-4 [&_.prose-moroshka]:text-[16px] [&_.prose-moroshka]:text-snow/85">
+                <CmsContent data={rest} />
+              </div>
+            </details>
+          )}
+        </div>
+
+        {section.images.length > 0 && <RecordCollage images={section.images} />}
       </div>
     </section>
   );

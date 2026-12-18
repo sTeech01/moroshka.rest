@@ -88,6 +88,7 @@
 
   --font-sans: var(--font-jost);
   --font-display: var(--font-jost);
+  --font-serif: var(--font-cormorant), Georgia, serif;
 }
 
 /* Переход по якорю (/#booking и т. п.) — ровно под нижний край липкой шапки (64 / 76 px) */
@@ -285,7 +286,8 @@ p {
 
 /* На светлых страницах скруглённый верх подвала ложится на «бумагу», а не на тёмный фон */
 /* Отложенные фоны (components/lazy-backgrounds.tsx): пока блок далеко от экрана, картинку фона не качаем */
-html[data-lazy-bg] [data-bg]:not([data-bg-ready]) {
+html[data-lazy-bg] [data-bg]:not([data-bg-ready]),
+html[data-lazy-bg] [data-bg]:not([data-bg-ready])::before {
   background-image: none !important;
 }
 /* main > …:not([style*="display: none"]) — только видимая страница: Next держит прошлую страницу
@@ -826,25 +828,44 @@ body:has(main > .theme-paper:not([style*="display: none"]))::before {
     border-radius: 0 var(--radius-soft) var(--radius-panel) 0;
   }
 }
-/* Рекорд на странице «О ресторане»: фон «Фон для предложения №1» — гравюра морошки в правом нижнем углу */
-.record-surface {
-  background:
-    linear-gradient(180deg, rgb(14 22 16 / 0.25) 0%, rgb(14 22 16 / 0) 40%),
-    url("/images/about/record-bg.webp") right bottom / cover no-repeat,
-    rgb(25 31 19);
+/* Блок рекорда на «О ресторане» (RecordFeature): тот же фон, но отзеркален — гравюра морошки слева внизу,
+   справа фото. Сверху и справа фон темнее, чтобы фото и заголовок читались */
+.record-hero {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background: rgb(19 26 17);
   box-shadow:
     inset 0 1px 0 rgb(239 232 220 / 0.07),
     0 40px 90px -44px rgb(0 0 0 / 0.85);
 }
-/* Телефон: блок узкий и высокий — картинка по ширине внизу, иначе золотое пятно ложится под заголовок */
-@media (max-width: 767px) {
-  .record-surface {
-    background:
-      linear-gradient(180deg, rgb(25 31 19) 0%, rgb(25 31 19) calc(100% - 96vw), rgb(25 31 19 / 0) calc(100% - 60vw)),
-      url("/images/about/record-bg.webp") right bottom / 100% auto no-repeat,
-      rgb(25 31 19);
+.record-hero::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  /* Фон отзеркален: «right bottom» здесь — левый нижний угол на экране. Гравюра — небольшая, в самом углу,
+     края картинки растворены маской, чтобы не было видно границы */
+  background: url("/images/about/record-bg.webp") right bottom / auto 64% no-repeat;
+  mask-image: radial-gradient(55% 70% at 100% 100%, #000 25%, transparent 90%);
+  opacity: 0.85;
+  transform: scaleX(-1);
+}
+@media (max-width: 1023px) {
+  .record-hero::before {
+    background: url("/images/about/record-bg.webp") right bottom / 150% auto no-repeat;
+    mask-image: linear-gradient(0deg, #000 10%, transparent 45%);
   }
 }
+/* Маленькое фото коллажа — в толстой тёмно-зелёной рамке с тонким светлым контуром */
+.record-collage-small {
+  background: rgb(23 38 29);
+  padding: 7px;
+  box-shadow:
+    0 0 0 1px rgb(239 232 220 / 0.14),
+    0 30px 60px -24px rgb(0 0 0 / 0.85);
+}
+
 /* Карточки на странице события (например, новые меню): тот же фон с золотой гравюрой, гравюра — в правом нижнем углу */
 .event-feature {
   background:

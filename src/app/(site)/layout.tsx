@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Jost } from "next/font/google";
+import { Cormorant_Garamond, Jost } from "next/font/google";
 import { LunchPopup } from "@/components/business-lunch/lunch-popup";
 import { CartHydrator } from "@/components/cart/cart-hydrator";
 import { DeliveryProvider } from "@/components/delivery-context";
@@ -18,6 +18,14 @@ import "./globals.css";
 const jost = Jost({
   variable: "--font-jost",
   subsets: ["latin", "cyrillic"],
+});
+// Антиква для торжественных заголовков (блок рекорда на «О ресторане»). Без предзагрузки —
+// файл шрифта грузится только на страницах, где он используется
+const cormorant = Cormorant_Garamond({
+  variable: "--font-cormorant",
+  subsets: ["latin", "cyrillic"],
+  weight: ["500"],
+  preload: false,
 });
 
 export const metadata: Metadata = {
@@ -44,7 +52,7 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
 
   return (
     // suppressHydrationWarning: атрибут data-lazy-bg ставит скрипт LazyBackgrounds до гидратации
-    <html lang="ru" className={`${jost.variable} h-full antialiased`} suppressHydrationWarning>
+    <html lang="ru" className={`${jost.variable} ${cormorant.variable} h-full antialiased`} suppressHydrationWarning>
       <body className="flex min-h-full flex-col font-sans">
         <LazyBackgrounds />
         <DeliveryProvider value={delivery}>
