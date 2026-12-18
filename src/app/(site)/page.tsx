@@ -3,8 +3,7 @@ import Link from "next/link";
 import { BookingForm } from "@/components/booking-form";
 import { DishCardMinimal } from "@/components/menu/dish-card";
 import { PageHero } from "@/components/page-hero";
-import { RECORD_LOGO } from "@/components/page-sections";
-import { RecordShowcase } from "@/components/record-showcase";
+import { RECORD_LOGO, RecordFeature } from "@/components/page-sections";
 import { HomePromos } from "@/components/promo-banners";
 import { ScrollStage, StageScene } from "@/components/scroll-stage";
 import { ContactsShowcase } from "@/components/contacts-showcase";
@@ -137,7 +136,9 @@ export default async function HomePage() {
         {/* Рекорд России — регалия ресторана, как у других «Мишлен» */}
         {record?.kind === "highlight" && (
           <StageScene id="record">
-            <RecordShowcase section={record} />
+            <div className="container-site">
+              <RecordFeature section={record} bare />
+            </div>
           </StageScene>
         )}
 

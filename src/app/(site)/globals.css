@@ -761,43 +761,6 @@ body:has(main > .theme-paper:not([style*="display: none"]))::before {
   background: var(--night);
 }
 
-/* Плитки цифр рекорда на главной — маленькое «стекло», как карточка справа */
-.record-stat {
-  background: linear-gradient(160deg, rgb(34 50 41 / 0.55) 0%, rgb(16 26 22 / 0.65) 100%);
-  border: 1px solid rgb(239 232 220 / 0.12);
-  box-shadow: inset 0 1px 0 rgb(239 232 220 / 0.05);
-  backdrop-filter: blur(10px);
-}
-/*
- * Рекорд на невысоком экране компьютера (до 900 px): плотнее, чтобы блок помещался в экран
- * и закреплялся в сцене, как остальные (иначе он выше окна и просто проезжает)
- */
-@media (min-width: 1280px) and (max-height: 900px) {
-  .record-card .prose-moroshka {
-    font-size: 15px;
-    line-height: 1.45;
-  }
-  .record-card .prose-moroshka > * + * {
-    margin-top: 0.5rem;
-  }
-  .record-intro h2 {
-    margin-top: 0.75rem;
-    font-size: 2.75rem;
-  }
-  .record-intro img {
-    height: 2.75rem;
-  }
-  .record-intro p {
-    margin-top: 1rem;
-  }
-  .record-intro dl {
-    margin-top: 1.5rem;
-  }
-  .record-intro .record-stat {
-    padding-block: 0.875rem;
-  }
-}
-
 /* Окно просмотра фото (components/photo-lightbox.tsx) — мягко проявляется */
 .lightbox[open] {
   animation: lunch-fade-in 240ms ease-out both;
@@ -855,6 +818,45 @@ body:has(main > .theme-paper:not([style*="display: none"]))::before {
   .record-hero::before {
     background: url("/images/about/record-bg.webp") right bottom / 150% auto no-repeat;
     mask-image: linear-gradient(0deg, #000 10%, transparent 45%);
+  }
+}
+/* На главной (в сцене): без карточки — прямо на фоне сцены; гравюра выходит за левый край контента */
+.record-hero.record-hero-bare {
+  overflow: visible;
+  background: none;
+  box-shadow: none;
+}
+.record-hero.record-hero-bare::before {
+  inset: -2rem 0 -2rem -14vw;
+  /* Гравюра растворяется со всех сторон — без границ картинки на фоне сцены (координаты отзеркалены) */
+  background-size: auto 62%;
+  mask-image: radial-gradient(30% 42% at 76% 76%, #000 25%, transparent 100%);
+}
+/* Невысокий экран компьютера: плотнее, чтобы блок помещался в экран и закреплялся в сцене */
+@media (min-width: 1024px) and (max-height: 900px) {
+  .record-hero-bare h2 {
+    margin-top: 1.25rem;
+    font-size: 2.9rem;
+  }
+  .record-hero-bare .record-stats {
+    margin-top: 1.5rem;
+    padding-block: 1.1rem;
+  }
+  .record-hero-bare .prose-moroshka {
+    font-size: 16px !important;
+  }
+}
+/* Совсем невысокий экран (ноутбук 1280×720): фото ниже, абзац под цифрами скрыт — блок целиком в экране */
+@media (min-width: 1024px) and (max-height: 820px) {
+  .record-hero-bare .record-collage-main {
+    max-height: calc(100svh - 190px);
+  }
+  .record-hero-bare .record-after {
+    display: none;
+  }
+  .record-hero-bare h2 {
+    margin-top: 1rem;
+    font-size: 2.6rem;
   }
 }
 /* Маленькое фото коллажа — в толстой тёмно-зелёной рамке с тонким светлым контуром */

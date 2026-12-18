@@ -1,4 +1,5 @@
 import Image from "next/image";
+import Link from "next/link";
 import type { PageSection, RichTextData } from "@/lib/content";
 import { CmsContent } from "./cms-content";
 import { RecordCollage } from "./record-collage";
@@ -36,7 +37,7 @@ function TextImage({ section }: { section: Extract<PageSection, { kind: "textIma
  */
 export const RECORD_LOGO = { src: "/images/about/kniga-rekordov-rossii.webp", alt: "Книга рекордов России", width: 150, height: 72 };
 
-/** Секция «Событие с цифрами» — на «О ресторане» (на главной рекорд показывает RecordShowcase) */
+/** Секция «Событие с цифрами» — на «О ресторане» (рекорд — RecordFeature, он же на главной) */
 export function Highlight({ section }: { section: Extract<PageSection, { kind: "highlight" }> }) {
   // Секция о рекорде (ссылка на Книгу рекордов России) — отдельная вёрстка RecordFeature
   const isRecord = section.link?.url.includes("knigarekordovrossii.ru") ?? false;
@@ -103,8 +104,10 @@ function pickNodes(data: RichTextData, nodes: unknown[]): RichTextData | null {
  * справа коллаж из фото (по клику — крупно). Фон — «Фон для предложения №1», гравюра морошки слева внизу.
  * Текст из админки делится по абзацам: 2-й — вводный, 3-й — под цифрами, остальные — в «Подробнее о рекорде».
  * Если абзацев меньше трёх — вводный 1-й, под цифрами 2-й.
+ * bare — на главной (в сцене): без карточки, прямо на фоне сцены, и без раскрывающегося текста —
+ * блок должен помещаться в экран; вместо «Подробнее» — ссылка на «О ресторане».
  */
-function RecordFeature({ section }: { section: Extract<PageSection, { kind: "highlight" }> }) {
+export function RecordFeature({ section, bare = false }: { section: Extract<PageSection, { kind: "highlight" }>; bare?: boolean }) {
   const nodes = ((section.content?.root as RichNode | undefined)?.children ?? []) as unknown[];
   const [leadAt, afterAt] = nodes.length >= 3 ? [1, 2] : [0, 1];
   const lead = section.content && pickNodes(section.content, nodes.slice(leadAt, leadAt + 1));
@@ -114,7 +117,11 @@ function RecordFeature({ section }: { section: Extract<PageSection, { kind: "hig
   const stats = section.stats.filter((st) => /\d/.test(st.value));
 
   return (
-    <section data-bg className="record-hero rounded-panel px-6 py-10 sm:px-10 sm:py-12 lg:px-14 lg:py-14">
+    <section
+      data-bg
+      aria-label={section.title}
+      className={bare ? "record-hero record-hero-bare py-4" : "record-hero rounded-panel px-6 py-10 sm:px-10 sm:py-12 lg:px-14 lg:py-14"}
+    >
       <div className="grid items-center gap-12 lg:grid-cols-[minmax(0,1.12fr)_minmax(0,0.88fr)] lg:gap-10">
         <div>
           <div className="flex flex-wrap items-center gap-x-5 gap-y-3">
@@ -159,7 +166,7 @@ function RecordFeature({ section }: { section: Extract<PageSection, { kind: "hig
           )}
 
           {after && (
-            <div className="mt-6 max-w-xl [&_.prose-moroshka]:text-[16px] [&_.prose-moroshka]:leading-[1.55] [&_.prose-moroshka]:text-snow/85 sm:[&_.prose-moroshka]:text-[17px]">
+            <div className="record-after mt-6 max-w-xl [&_.prose-moroshka]:text-[16px] [&_.prose-moroshka]:leading-[1.55] [&_.prose-moroshka]:text-snow/85 sm:[&_.prose-moroshka]:text-[17px]">
               <CmsContent data={after} />
             </div>
           )}
@@ -171,7 +178,14 @@ function RecordFeature({ section }: { section: Extract<PageSection, { kind: "hig
               </a>
             )}
           </div>
-          {rest && (
+          {bare ? (
+            <Link
+              href="/about"
+              className="mt-6 inline-flex items-center gap-2 text-[15px] text-snow/75 underline decoration-berry/50 underline-offset-[6px] transition-colors hover:text-snow"
+            >
+              Подробнее о рекорде <span aria-hidden className="text-berry">→</span>
+            </Link>
+          ) : rest && (
             <details className="record-more group mt-6 max-w-xl">
               <summary className="inline-flex cursor-pointer list-none items-center gap-2 text-[15px] text-snow/75 underline decoration-berry/50 underline-offset-[6px] transition-colors hover:text-snow [&::-webkit-details-marker]:hidden">
                 Подробнее о рекорде
