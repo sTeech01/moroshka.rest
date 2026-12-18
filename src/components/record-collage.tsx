@@ -19,7 +19,7 @@ export function RecordCollage({ images }: { images: Img[] }) {
         type="button"
         onClick={() => open(0)}
         aria-label={`Открыть фото: ${main.alt}`}
-        className="record-collage-main group relative block aspect-[3/4] w-full cursor-zoom-in overflow-hidden rounded-[26px] shadow-[0_40px_80px_-40px_rgb(0_0_0/0.9)] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-berry lg:ml-auto lg:w-[92%]"
+        className="record-collage-main group relative block aspect-[3/4] w-full cursor-zoom-in overflow-hidden rounded-[26px] shadow-[0_40px_80px_-40px_rgb(0_0_0/0.9)] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-berry lg:ml-auto lg:w-[80%]"
       >
         <Image
           src={main.url}

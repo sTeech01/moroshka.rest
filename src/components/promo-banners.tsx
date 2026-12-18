@@ -28,7 +28,7 @@ const ArrowIcon = () => (
   </svg>
 );
 
-/** Бизнес-ланч узнаём по ссылке промо: у его карточки своя иллюстрация (морошка в цвету) */
+/** Бизнес-ланч узнаём по ссылке промо: у его карточки своё фото — уха с морошкой */
 const isLunch = (promo: PromoItem) => Boolean(promo.linkUrl?.includes("business-lunch"));
 
 /** «По будням с 12:00 до 15:00 — салаты, супы…» → две строки, как на референсе: «…15:00» / «Салаты, супы…» */
@@ -48,17 +48,19 @@ type NowCardData = {
   href: string;
   label: string;
   tone: "forest" | "wine";
-  /** Иллюстрация справа: своя картинка карточки или фото промо из админки */
-  art?: { src: string; alt: string; illustration: boolean };
+  /** Фото справа: у бизнес-ланча — блюдо, у афиши — событие из ВК, у остальных — фото промо из админки.
+      position — какую часть кадра показать (object-position) */
+  art?: { src: string; alt: string; position?: string };
 };
 
 /**
  * «Сейчас в «Морошке»» на главной — по референсу заказчика: заголовок антиквой с золотой линией
- * и карточки в тонкой золотой рамке (хвойная — бизнес-ланч и предложения, винная — афиша), иллюстрация справа.
+ * и карточки в тонкой золотой рамке (хвойная — бизнес-ланч и предложения, винная — афиша), фото справа растворяется в заливке.
  * Предложения — из админки («Промо», место «Главная»); карточка «Афиша» есть всегда:
  * ведёт к блоку «Афиша» на главной, а если событий из ВК сейчас нет — в группу ВКонтакте.
+ * Фото афиши — из ближайшего события в ВК; без событий — новогоднее шоу в зале (фото из группы ресторана).
  */
-export function HomePromos({ promos, afishaHref }: { promos: PromoItem[]; afishaHref: string | null }) {
+export function HomePromos({ promos, afisha }: { promos: PromoItem[]; afisha: { href: string; image: string | null } | null }) {
   const cards: NowCardData[] = promos
     .filter((p) => p.linkUrl)
     .map((p) => {
@@ -71,21 +73,23 @@ export function HomePromos({ promos, afishaHref }: { promos: PromoItem[]; afisha
         label: p.linkLabel || "Подробнее",
         tone: "forest",
         art: lunch
-          ? { src: "/images/home/now-lunch-art.svg", alt: "", illustration: true }
+          ? { src: "/images/home/promo-lunch-bg.webp", alt: "Уха с морошкой", position: "85% 55%" }
           : p.image
-            ? { src: p.image.url, alt: p.image.alt, illustration: false }
+            ? { src: p.image.url, alt: p.image.alt }
             : undefined,
       };
     });
-  if (afishaHref)
+  if (afisha)
     cards.push({
       key: "afisha",
       title: "Афиша",
       lines: ["События в «Морошке»"],
-      href: afishaHref,
+      href: afisha.href,
       label: "Открыть афишу",
       tone: "wine",
-      art: { src: "/images/home/now-afisha-art.svg", alt: "", illustration: true },
+      art: afisha.image
+        ? { src: afisha.image, alt: "Событие в «Морошке»" }
+        : { src: "/images/home/now-afisha.webp", alt: "Новогоднее шоу в «Морошке»", position: "40% 40%" },
     });
   if (cards.length === 0) return null;
 
@@ -112,8 +116,8 @@ function NowCard({ card }: { card: NowCardData }) {
   const inner = (
     <>
       {card.art && (
-        <div aria-hidden={card.art.illustration || undefined} className={`now-card-art ${card.art.illustration ? "" : "now-card-photo"}`}>
-          <Image src={card.art.src} alt={card.art.alt} fill unoptimized={card.art.illustration} sizes="(min-width: 768px) 260px, 45vw" className={card.art.illustration ? "object-contain object-right-bottom" : "object-cover"} />
+        <div className="now-card-art">
+          <Image src={card.art.src} alt={card.art.alt} fill sizes="(min-width: 768px) 340px, 60vw" className="object-cover" style={{ objectPosition: card.art.position ?? "center" }} />
         </div>
       )}
       <div className="relative flex h-full max-w-[64%] flex-col">

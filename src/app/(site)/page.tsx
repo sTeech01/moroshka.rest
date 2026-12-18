@@ -70,7 +70,16 @@ export default async function HomePage() {
       <ScrollStage bg="none">
         {/* «Сейчас в «Морошке»»: предложения из админки + «Афиша» (к блоку афиши ниже, а без событий — в группу ВК) */}
         <StageScene label="Сейчас в «Морошке»">
-          <HomePromos promos={promos} afishaHref={events.length > 0 ? "/#afisha" : settings.vk || null} />
+          <HomePromos
+            promos={promos}
+            afisha={
+              events.length > 0
+                ? { href: "/#afisha", image: events[0].photos[0]?.url ?? null }
+                : settings.vk
+                  ? { href: settings.vk, image: null }
+                  : null
+            }
+          />
         </StageScene>
 
         {novelties.length > 0 && (
