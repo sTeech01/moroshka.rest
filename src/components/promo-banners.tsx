@@ -28,91 +28,119 @@ const ArrowIcon = () => (
   </svg>
 );
 
-/** Бизнес-ланч узнаём по ссылке промо: у его карточки фоном своё фото (globals.css → .promo-surface-lunch) */
+/** Бизнес-ланч узнаём по ссылке промо: у его карточки своя иллюстрация (морошка в цвету) */
 const isLunch = (promo: PromoItem) => Boolean(promo.linkUrl?.includes("business-lunch"));
 
-const index = (i: number) => String(i + 1).padStart(2, "0");
+/** «По будням с 12:00 до 15:00 — салаты, супы…» → две строки, как на референсе: «…15:00» / «Салаты, супы…» */
+function textLines(text: string | null | undefined): string[] {
+  if (!text) return [];
+  return text
+    .split(/\s+—\s+/)
+    .map((s) => s.trim())
+    .filter(Boolean)
+    .map((s, i) => (i > 0 ? s[0].toLocaleUpperCase("ru") + s.slice(1) : s));
+}
+
+type NowCardData = {
+  key: string;
+  title: string;
+  lines: string[];
+  href: string;
+  label: string;
+  tone: "forest" | "wine";
+  /** Иллюстрация справа: своя картинка карточки или фото промо из админки */
+  art?: { src: string; alt: string; illustration: boolean };
+};
 
 /**
- * Предложения на главной — редакционная композиция; фон даёт сцена (ScrollStage), стили .promo-* в globals.css.
- * Первое промо — главная карточка с фото, выступающим за её край, на тёмно-хвойном фоне с золотой гравюрой;
- * остальные — карточки справа, смещённые вниз (у бизнес-ланча фоном фото супа). Формы мягкие и асимметричные («лист»).
+ * «Сейчас в «Морошке»» на главной — по референсу заказчика: заголовок антиквой с золотой линией
+ * и карточки в тонкой золотой рамке (хвойная — бизнес-ланч и предложения, винная — афиша), иллюстрация справа.
+ * Предложения — из админки («Промо», место «Главная»); карточка «Афиша» есть всегда:
+ * ведёт к блоку «Афиша» на главной, а если событий из ВК сейчас нет — в группу ВКонтакте.
  */
-export function HomePromos({ promos }: { promos: PromoItem[] }) {
-  if (promos.length === 0) return null;
-  const [feature, ...rest] = promos;
+export function HomePromos({ promos, afishaHref }: { promos: PromoItem[]; afishaHref: string | null }) {
+  const cards: NowCardData[] = promos
+    .filter((p) => p.linkUrl)
+    .map((p) => {
+      const lunch = isLunch(p);
+      return {
+        key: `promo-${p.id}`,
+        title: p.title,
+        lines: textLines(p.text),
+        href: p.linkUrl!,
+        label: p.linkLabel || "Подробнее",
+        tone: "forest",
+        art: lunch
+          ? { src: "/images/home/now-lunch-art.webp", alt: "", illustration: true }
+          : p.image
+            ? { src: p.image.url, alt: p.image.alt, illustration: false }
+            : undefined,
+      };
+    });
+  if (afishaHref)
+    cards.push({
+      key: "afisha",
+      title: "Афиша",
+      lines: ["События в «Морошке»"],
+      href: afishaHref,
+      label: "Открыть афишу",
+      tone: "wine",
+      art: { src: "/images/home/now-afisha-art.webp", alt: "", illustration: true },
+    });
+  if (cards.length === 0) return null;
 
   return (
     <div data-promos className="container-site relative">
-      <p className="mb-8 text-[11px] font-semibold tracking-[0.26em] text-berry uppercase lg:mb-12">Сейчас в «Морошке»</p>
+      <div className="mb-8 flex items-center gap-6 lg:mb-10">
+        <h2 className="shrink-0 font-serif text-[2.3rem] leading-none font-medium text-snow sm:text-[2.8rem] lg:text-[3.2rem]">
+          Сейчас в «Морошке»
+        </h2>
+        <span aria-hidden className="hidden h-px flex-1 bg-berry/55 sm:block" />
+      </div>
 
-      <div className={`relative grid gap-6 ${rest.length ? "xl:grid-cols-12 xl:items-start xl:gap-8" : ""}`}>
-        <FeaturePromo promo={feature} wide={!rest.length} />
-
-        {rest.length > 0 && (
-          <div className="relative flex flex-col gap-6 md:ml-auto md:w-[68%] xl:col-span-4 xl:ml-0 xl:w-auto xl:pt-28">
-            {rest.map((p, i) => (
-              <SidePromo key={p.id} promo={p} n={i + 1} />
-            ))}
-          </div>
-        )}
+      <div className={`grid gap-5 md:grid-cols-2 lg:gap-6 ${cards.length >= 3 ? "xl:grid-cols-3" : ""}`}>
+        {cards.map((c) => (
+          <NowCard key={c.key} card={c} />
+        ))}
       </div>
     </div>
   );
 }
 
-/** Главная карточка: фото крупно и с выступом за рамку, текст справа */
-function FeaturePromo({ promo, wide }: { promo: PromoItem; wide: boolean }) {
-  return (
-    <article
-      data-bg
-      className={`promo-surface-feature shape-leaf relative grid ${promo.image ? "md:grid-cols-[minmax(0,1fr)_minmax(min-content,1fr)]" : ""} ${wide ? "" : "xl:col-span-8"}`}
-    >
-      {promo.image && (
-        <div className="shape-leaf relative aspect-[4/3] overflow-hidden md:aspect-auto md:min-h-[420px] xl:-my-6 xl:-ml-6">
-          <Image src={promo.image.url} alt={promo.image.alt} fill sizes="(min-width: 1280px) 40vw, (min-width: 768px) 50vw, 100vw" className="object-cover object-[50%_72%] xl:object-[50%_88%]" />
-          {/* Лёгкая виньетка — фото не спорит с рамкой карточки */}
-          <div aria-hidden className="absolute inset-0 shadow-[inset_0_0_80px_rgb(14_23_20/0.35)]" />
+function NowCard({ card }: { card: NowCardData }) {
+  const external = /^https?:\/\//.test(card.href);
+  const inner = (
+    <>
+      {card.art && (
+        <div aria-hidden={card.art.illustration || undefined} className={`now-card-art ${card.art.illustration ? "" : "now-card-photo"}`}>
+          <Image src={card.art.src} alt={card.art.alt} fill sizes="(min-width: 768px) 260px, 45vw" className={card.art.illustration ? "object-contain object-right-bottom" : "object-cover"} />
         </div>
       )}
-      <div data-bg className="promo-feature-text flex flex-col justify-center gap-4 p-7 sm:p-9 lg:p-11">
-        <p className="flex items-baseline gap-3 text-[11px] font-semibold tracking-[0.24em] text-berry uppercase">
-          <span className="font-display text-[13px] tracking-normal tabular-nums">{index(0)}</span>
-          Предложение
-        </p>
-        <h2 className="h-display text-[2rem] sm:text-4xl xl:text-[2.5rem]">
-          {promo.title}
-        </h2>
-        {promo.text && (
-          <p className="max-w-md pt-1 text-[16px] leading-relaxed text-soft lg:text-[17px]">{promo.text}</p>
+      <div className="relative flex h-full max-w-[64%] flex-col">
+        <h3 className="font-serif text-[2.4rem] leading-[1.02] font-medium text-snow sm:text-[2.9rem] xl:text-[3.1rem]">{card.title}</h3>
+        {card.lines.length > 0 && (
+          <div className="mt-2.5 space-y-0.5 text-[16px] leading-snug text-snow/90 sm:text-[18px]">
+            {card.lines.map((l) => (
+              <p key={l}>{l}</p>
+            ))}
+          </div>
         )}
-        <PromoLink promo={promo} arrow className="group btn btn-berry mt-2 self-start" />
+        <span className="mt-auto inline-flex items-center pt-5 text-[17px] font-semibold text-berry sm:text-[18px]">
+          {card.label}
+          <ArrowIcon />
+        </span>
       </div>
-    </article>
+    </>
   );
-}
-
-/** Остальные карточки: оливковая поверхность (у бизнес-ланча — фото фоном), меньший вес, ссылка — контурной кнопкой */
-function SidePromo({ promo, n }: { promo: PromoItem; n: number }) {
-  const lunch = isLunch(promo);
-  return (
-    <article data-bg className={`${lunch ? "promo-surface-lunch" : "promo-surface-olive"} shape-leaf-alt relative flex flex-col overflow-hidden`}>
-      {promo.image && !lunch && (
-        <div className="relative aspect-[16/10]">
-          <Image src={promo.image.url} alt={promo.image.alt} fill sizes="(min-width: 1024px) 30vw, 100vw" className="object-cover" />
-        </div>
-      )}
-      {/* У бизнес-ланча текст — в левой части, справа на фоне фото */}
-      <div className={`relative flex flex-col gap-4 p-7 sm:p-9 ${lunch ? "max-w-[80%] pr-0 sm:max-w-[72%] sm:py-10 sm:pr-0" : ""}`}>
-        <p className="flex items-baseline gap-3 text-[11px] font-semibold tracking-[0.26em] text-berry uppercase">
-          <span className="font-display text-[13px] tracking-normal tabular-nums">{index(n)}</span>
-          Предложение
-        </p>
-        <h2 className="h-display text-[1.75rem] sm:text-[2rem]">{promo.title}</h2>
-        {promo.text && <p className={`text-[15px] leading-relaxed text-soft ${lunch ? "sm:max-w-[13rem]" : ""}`}>{promo.text}</p>}
-        <PromoLink promo={promo} arrow className="group btn btn-line btn-sm mt-1 self-start whitespace-nowrap text-snow" />
-      </div>
-    </article>
+  const className = `now-card now-card-${card.tone} group`;
+  return external ? (
+    <a href={card.href} target="_blank" rel="noopener noreferrer" className={className}>
+      {inner}
+    </a>
+  ) : (
+    <Link href={card.href} className={className}>
+      {inner}
+    </Link>
   );
 }
 

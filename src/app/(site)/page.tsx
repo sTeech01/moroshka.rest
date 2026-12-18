@@ -68,11 +68,10 @@ export default async function HomePage() {
 
       {/* Сцена: фон с морошкой закреплён на весь экран, по прокрутке сменяются предложения → кухня и бар → блюда */}
       <ScrollStage bg="none">
-        {promos.length > 0 && (
-          <StageScene label="Предложения ресторана">
-            <HomePromos promos={promos} />
-          </StageScene>
-        )}
+        {/* «Сейчас в «Морошке»»: предложения из админки + «Афиша» (к блоку афиши ниже, а без событий — в группу ВК) */}
+        <StageScene label="Сейчас в «Морошке»">
+          <HomePromos promos={promos} afishaHref={events.length > 0 ? "/#afisha" : settings.vk || null} />
+        </StageScene>
 
         {novelties.length > 0 && (
           <StageScene label="Новое в меню">
@@ -84,7 +83,7 @@ export default async function HomePage() {
 
         {/* Афиша из группы ВК (#афиша_морошка): событие уходит с сайта после своей даты */}
         {events.length > 0 && (
-          <StageScene label="Афиша">
+          <StageScene id="afisha" label="Афиша">
             <div className="container-site">
               <VkStories byPost posts={events} eyebrow="Из нашей группы ВКонтакте" title="Афиша" />
             </div>
