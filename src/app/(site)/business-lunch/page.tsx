@@ -24,7 +24,7 @@ export default async function BusinessLunchPage() {
   const vkMenu = await getVkLunchMenu(settings.vk);
 
   return (
-    <div data-hero-overlay className="lunch-page -mt-16 pt-24 pb-16 sm:pt-28 lg:-mt-[76px] lg:pt-[124px] lg:pb-20">
+    <div data-hero-overlay className="lunch-page -mt-16 pt-24 pb-16 sm:pt-28 lg:-mt-[76px] lg:min-h-svh lg:pt-[100px] lg:pb-6">
       <div className="container-site">
         <LunchBoard lunch={lunch} vkMenu={vkMenu} phone={settings.phone} />
       </div>

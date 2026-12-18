@@ -372,6 +372,56 @@ body:has(main > .theme-paper:not([style*="display: none"]))::before {
     var(--sheet-bg);
   background-size: 220px, auto;
 }
+/* Страница /business-lunch: на компьютере карточка не выше экрана (под шапкой сайта 100 px сверху и 24 снизу),
+   меню посередине прокручивается само, если не поместилось. На невысоком мониторе шапка и строки плотнее */
+@media (min-width: 1024px) and (min-height: 560px) {
+  .lunch-board {
+    display: flex;
+    flex-direction: column;
+    max-height: calc(100svh - 124px);
+  }
+  .lunch-board-menu {
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+}
+@media (min-width: 1024px) and (max-height: 900px) {
+  .lunch-board-head {
+    padding-top: 1.75rem;
+    padding-bottom: 1.25rem;
+  }
+  .lunch-board-title {
+    font-size: 3.1rem;
+  }
+  .lunch-board-menu {
+    padding-top: 1.1rem;
+    padding-bottom: 0.75rem;
+  }
+  .lunch-board-menu li {
+    padding-top: 0.55rem;
+    padding-bottom: 0.55rem;
+  }
+  .lunch-board-menu section:not(:last-child) {
+    padding-bottom: 1.25rem;
+  }
+  .lunch-board .lunch-sheet-foot {
+    padding-top: 0.875rem;
+    padding-bottom: 0.875rem;
+  }
+}
+/* Совсем невысокий экран (ноутбук 1280×720): без вводной фразы, заголовок меньше — больше места блюдам */
+@media (min-width: 1024px) and (max-height: 760px) {
+  .lunch-board-intro {
+    display: none;
+  }
+  .lunch-board-head {
+    padding-top: 1.25rem;
+    padding-bottom: 1rem;
+  }
+  .lunch-board-title {
+    font-size: 2.6rem;
+  }
+}
 .lunch-sheet-foot {
   background: var(--sheet-foot);
   border-top: 1px solid rgb(28 53 39 / 0.08);
@@ -389,7 +439,8 @@ body:has(main > .theme-paper:not([style*="display: none"]))::before {
 .lunch-sheet-tab:hover {
   box-shadow: inset 0 0 0 1px rgb(28 53 39 / 0.5);
 }
-.lunch-sheet-tab[aria-selected="true"] {
+.lunch-sheet-tab[aria-selected="true"],
+.lunch-sheet-tab[aria-current="date"] {
   background: var(--sheet-ink);
   color: var(--sheet-bg);
   box-shadow: none;
@@ -489,6 +540,13 @@ body:has(main > .theme-paper:not([style*="display: none"]))::before {
 @media (max-width: 639px) {
   .lunch-photo {
     mask-image: linear-gradient(180deg, #000 35%, transparent 100%);
+  }
+}
+
+/* Страница бизнес-ланча с меню из ВК: на компьютере фото блюда внизу левой колонки, растворяется кверху */
+@media (min-width: 1024px) {
+  .lunch-photo.lunch-photo-vk {
+    mask-image: linear-gradient(0deg, #000 40%, transparent 100%);
   }
 }
 
