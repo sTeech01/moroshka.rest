@@ -184,6 +184,12 @@ export function LunchPopup({ lunch, vkMenu }: { lunch: BusinessLunchData; vkMenu
           >
             {lunch.intro || DEFAULT_INTRO}
           </p>
+          {/* Период из поста ВК: «Меню действует с 14.12 по 18.12» */}
+          {vkMenu?.period && (
+            <p className="lunch-rise mt-3 text-[15px] font-medium text-snow/90 sm:text-base" style={rise(220)}>
+              {vkMenu.period}
+            </p>
+          )}
         </div>
       </header>
 
