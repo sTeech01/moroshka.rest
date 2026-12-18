@@ -826,11 +826,33 @@ body:has(main > .theme-paper:not([style*="display: none"]))::before {
   background: none;
   box-shadow: none;
 }
+/* Здесь только сама гравюра на прозрачном фоне (record-engraving.webp): тёмная подложка record-bg.webp
+   ложилась прямоугольником поверх узора сайта, и листья выглядели задвоенными */
 .record-hero.record-hero-bare::before {
-  inset: -2rem 0 -2rem -14vw;
-  /* Гравюра растворяется со всех сторон — без границ картинки на фоне сцены (координаты отзеркалены) */
-  background-size: auto 62%;
-  mask-image: radial-gradient(30% 42% at 76% 76%, #000 25%, transparent 100%);
+  /* В поле слева от текста: правый край гравюры — до начала текста, на узком экране её просто срезает край окна */
+  inset: auto calc(100% + 1rem) -1.5rem auto;
+  width: min(280px, 17vw);
+  aspect-ratio: 409 / 640;
+  background: url("/images/about/record-engraving.webp") center / contain no-repeat;
+  mask-image: none;
+  opacity: 0.6;
+}
+@media (max-width: 1023px) {
+  .record-hero.record-hero-bare::before {
+    display: none;
+  }
+}
+/* Фото на главной — скромнее, чем на «О ресторане»: ширина зависит и от высоты экрана (фото 3:4),
+   чтобы оно не нависало над текстом и не упиралось в шапку */
+@media (min-width: 1024px) {
+  .record-hero-bare .record-collage-main {
+    width: min(76%, calc((100svh - 330px) * 0.75));
+  }
+  .record-hero-bare .record-collage-small {
+    width: 38%;
+    bottom: 0;
+    left: 4%;
+  }
 }
 /* Невысокий экран компьютера: плотнее, чтобы блок помещался в экран и закреплялся в сцене */
 @media (min-width: 1024px) and (max-height: 900px) {
@@ -849,7 +871,7 @@ body:has(main > .theme-paper:not([style*="display: none"]))::before {
 /* Совсем невысокий экран (ноутбук 1280×720): фото ниже, абзац под цифрами скрыт — блок целиком в экране */
 @media (min-width: 1024px) and (max-height: 820px) {
   .record-hero-bare .record-collage-main {
-    max-height: calc(100svh - 190px);
+    width: min(76%, calc((100svh - 250px) * 0.75));
   }
   .record-hero-bare .record-after {
     display: none;
